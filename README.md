@@ -35,12 +35,10 @@ Useful environment variables:
 
 This repo ships with a `render.yaml` blueprint, so Render configures itself.
 
-**Option A — Blueprint (recommended)**
+**Option A — Blueprint (fastest)**
 
-1. Push this repo to GitHub (already done for you).
-2. Render dashboard → **New +** → **Blueprint** → pick the repo → **Apply**.
-3. Render creates the web service, a 1 GB disk mounted at `/var/data`, and sets
-   `DATA_DIR=/var/data` so your links survive restarts.
+1. Render dashboard → **New +** → **Blueprint** → pick `Sadab-Munshi/Link-shortner` → **Apply**.
+2. Render creates the web service and sets the start command and health check for you.
 
 **Option B — Manual web service**
 
@@ -51,15 +49,26 @@ This repo ships with a `render.yaml` blueprint, so Render configures itself.
 | Start command | `python3 app/server.py` |
 | Health check path | `/health` |
 
-Then add these:
+### Where your links are stored
 
-- **Environment variable** `DATA_DIR` = `/var/data`
-- **Disk** named `snip-data`, mounted at `/var/data` (1 GB is plenty)
+The app writes links to `DATA_DIR/links.json`.
 
-> ⚠️ **Without a disk your links disappear on every deploy.** Render's default
-> filesystem is ephemeral. Free-tier instances that *cannot* attach a disk will
-> lose links on each restart — upgrade to a paid instance or swap the store for
-> a hosted database if that matters.
+| Plan | Filesystem | What happens |
+|---|---|---|
+| **Free** | Ephemeral | Links **vanish** on every deploy, restart, or spin-down after idle |
+| **Starter** + disk | Persistent | Links survive indefinitely |
+
+**To make links durable:**
+
+1. Change the instance type to **Starter** (disks are not available on Free).
+2. Add a **Disk**: name `snip-data`, mount path `/var/data`, 1 GB is plenty.
+3. Add an **Environment variable**: `DATA_DIR` = `/var/data`.
+
+If you deploy with the blueprint, just uncomment the `DATA_DIR` env var and the
+`disk:` block in `render.yaml`, and switch `plan: free` to `plan: starter`.
+
+> ⚠️ Without a disk, every redeploy starts from an empty link list. The app prints
+> a warning to the logs at boot whenever `DATA_DIR` is unset.
 
 ### Custom domain
 
@@ -89,7 +98,7 @@ visitor used.
 | **Search** | Filter by slug, destination, or title |
 | **Safe by default** | Only `http`/`https` accepted, open-redirect abuse blocked, self-links rejected |
 | **Responsive** | Full mobile layout down to 320 px |
-| **Persistent** | Atomic JSON writes to `data/links.json` — survives restarts |
+| **Persistent** | Atomic JSON writes to `DATA_DIR/links.json` — survives restarts when a disk is mounted |
 
 ---
 

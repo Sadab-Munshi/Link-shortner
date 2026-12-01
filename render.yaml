@@ -9,15 +9,19 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.13.0"
-      # Persistent disk mount. Set this to the disk's mount path or your links
-      # are lost on every deploy/restart.
-      - key: DATA_DIR
-        value: /var/data
-      # Optional: hard-pin generated links to your custom domain, e.g.
-      # https://links.yourdomain.com  (leave unset to auto-detect per request)
+      # Optional: pin generated links to your custom domain instead of
+      # auto-detecting the request host.
       # - key: PUBLIC_BASE_URL
       #   value: https://links.yourdomain.com
-    disk:
-      name: snip-data
-      mountPath: /var/data
-      sizeGB: 1
+      #
+      # NOTE: persistent disks require a paid instance type. On the free plan the
+      # filesystem is ephemeral, so links are lost whenever the service redeploys
+      # or restarts. To make links durable, change `plan` to `starter` and
+      # uncomment the three lines below (plus the envVar above them).
+      #
+      # - key: DATA_DIR
+      #   value: /var/data
+    # disk:
+    #   name: snip-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
