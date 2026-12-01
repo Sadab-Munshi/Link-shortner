@@ -1,0 +1,5 @@
+# No third-party packages are required at runtime.
+#
+# The QR encoder is vendored in ./vendor and loaded automatically, so there is
+# nothing to install. This file exists so hosts like Render have a valid build
+# step; it is intentionally empty.

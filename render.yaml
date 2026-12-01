@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: link-shortener
+    runtime: python
+    plan: free
+    buildCommand: "pip install --no-cache-dir -r requirements.txt"
+    startCommand: "python3 app/server.py"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      # Persistent disk mount. Set this to the disk's mount path or your links
+      # are lost on every deploy/restart.
+      - key: DATA_DIR
+        value: /var/data
+      # Optional: hard-pin generated links to your custom domain, e.g.
+      # https://links.yourdomain.com  (leave unset to auto-detect per request)
+      # - key: PUBLIC_BASE_URL
+      #   value: https://links.yourdomain.com
+    disk:
+      name: snip-data
+      mountPath: /var/data
+      sizeGB: 1

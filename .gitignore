@@ -1,0 +1,19 @@
+# runtime data — your links, never commit these
+data/
+*.corrupt-*
+*.tmp
+
+# python
+__pycache__/
+*.py[cod]
+
+# local tool caches (agent sandbox / test tooling)
+.cache/
+.npm/
+.local/
+.sudo_as_admin_successful
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
